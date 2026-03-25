@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laura's Night Reader</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --panel: rgba(255, 255, 255, 0.03);
+      --panel-border: rgba(255, 255, 255, 0.07);
+      --text: #f3efe6;
+      --text-soft: #d7d0c1;
+      --muted: #9b9486;
+      --button-bg: #101010;
+      --button-hover: #181818;
+      --accent: #e6d79a;
+      --accent-soft: #cdbf82;
+      --max-width: 720px;
+      --transition: 280ms ease;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, rgba(255,255,255,0.035), transparent 30%),
+        linear-gradient(to bottom, #040404 0%, #000000 28%);
+      color: var(--text);
+      font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, "Times New Roman", serif;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: calc(var(--max-width) + 56px);
+      padding: 42px 18px 80px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 4vw, 2.95rem);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: #faf7f0;
+      text-wrap: balance;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: var(--button-bg);
+      color: var(--text);
+      padding: 11px 17px;
+      border-radius: 999px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.98rem;
+      transition: background var(--transition), border-color var(--transition), opacity var(--transition), transform var(--transition);
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--button-hover);
+      border-color: rgba(255,255,255,0.16);
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+      transform: none;
+    }
+
+    .topic-label,
+    .status {
+      min-height: 1.2em;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .topic-label {
+      color: var(--text-soft);
+      margin-bottom: 6px;
+      letter-spacing: 0.01em;
+    }
+
+    main {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      opacity: 1;
+      transition: opacity var(--transition), transform var(--transition);
+    }
+
+    main.fading {
+      opacity: 0.14;
+      transform: translateY(5px);
+    }
+
+    article,
+    .empty {
+      background: linear-gradient(to bottom, rgba(255,255,255,0.025), rgba(255,255,255,0.012));
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.36);
+    }
+
+    article {
+      padding: 34px 28px 36px;
+    }
+
+    article h2 {
+      margin: 0 0 20px;
+      text-align: center;
+      font-size: clamp(1.95rem, 3.6vw, 2.7rem);
+      font-weight: 500;
+      line-height: 1.14;
+      text-wrap: balance;
+    }
+
+    .meta {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 22px;
+      letter-spacing: 0.01em;
+    }
+
+    .intro {
+      max-width: 62ch;
+      margin: 0 auto 28px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      color: var(--text-soft);
+      font-size: 1.1rem;
+      line-height: 1.9;
+    }
+
+    .content {
+      font-size: 1.2rem;
+      line-height: 1.9;
+      color: var(--text);
+      text-rendering: optimizeLegibility;
+    }
+
+    .content p {
+      margin: 0 0 1.7em;
+      max-width: 64ch;
+    }
+
+    .content p:last-child {
+      margin-bottom: 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 30px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .subtle-button {
+      display: inline-block;
+      text-decoration: none;
+      color: var(--text-soft);
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.02);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      transition: border-color var(--transition), color var(--transition), background var(--transition), transform var(--transition);
+    }
+
+    .subtle-button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.035);
+      color: #fff;
+    }
+
+    .wiki-link {
+      color: var(--accent);
+      border-color: rgba(230, 215, 154, 0.35);
+    }
+
+    .wiki-link:hover {
+      color: #f1e5b2;
+      border-color: rgba(230, 215, 154, 0.6);
+    }
+
+    .empty {
+      padding: 72px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.8;
+    }
+
+    @media (max-width: 700px) {
+      .app {
+        padding: 28px 14px 60px;
+      }
+
+      article {
+        padding: 24px 18px 28px;
+        border-radius: 20px;
+      }
+
+      .intro {
+        font-size: 1.02rem;
+        line-height: 1.82;
+      }
+
+      .content {
+        font-size: 1.08rem;
+        line-height: 1.82;
+      }
+
+      .content p {
+        margin-bottom: 1.45em;
+      }
+
+      .actions {
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Laura's Night Reader</h1>
+      <div class="controls">
+        <button id="newReadingBtn">New Reading</button>
+        <button id="driftBtn" disabled>Drift</button>
+        <button id="branchBtn" disabled>Branch</button>
+      </div>
+      <div class="topic-label" id="topicLabel"></div>
+      <div class="status" id="status"></div>
+    </header>
+
+    <main id="reader">
+      <div class="empty">
+        Press <em>New Reading</em> to begin a slow drift through quiet, strange, and historical corners of Wikipedia.
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const topics = [
+      {
+        label: "Queens and Female Leaders",
+        seeds: [
+          "Cleopatra", "Wu Zetian", "Hatshepsut", "Nzinga", "Lakshmibai", "Zenobia", "Eleanor of Aquitaine", "Amina", "Liliuokalani", "Ranavalona", "Tamar of Georgia", "Queen regnant", "Female rulers", "Boudica", "Catherine the Great", "Empress", "Queen mother", "Women rulers"
+        ]
+      },
+      {
+        label: "Animal Communication and Perception",
+        seeds: [
+          "Animal communication", "Bee communication", "Bird vocalization", "Cetacean vocalization", "Prairie dog", "Honey bee dance language", "Elephant communication", "Animal language", "Magnetoreception", "Echolocation", "Electroreception", "Animal navigation", "Collective animal behavior", "Migration in animals"
+        ]
+      },
+      {
+        label: "Bird Migration",
+        seeds: [
+          "Bird migration", "Arctic tern", "Bar-tailed godwit", "Navigation in birds", "Bird ringing", "Flyway", "Migration of birds", "Nocturnal migration", "Bird orientation"
+        ]
+      },
+      {
+        label: "Odd and Obscure Histories",
+        seeds: [
+          "Dancing mania", "Great Stink", "Tulip mania", "Bread and circuses", "Millerism", "Emu War", "Year Without a Summer", "Tooth worm", "Erfurt latrine disaster", "Mass hysteria", "Cargo cult", "Moral panic", "Ghost town history", "Historical anomaly"
+        ]
+      },
+      {
+        label: "Indigenous and Native Peoples",
+        seeds: [
+          "Haudenosaunee", "Ainu people", "Sami peoples", "Lenape", "Mapuche", "Anishinaabe", "Maya peoples", "Maori people", "Dine", "Tlingit", "Quechua people", "Ojibwe", "Yupik", "Muscogee", "Cherokee"
+        ]
+      },
+      {
+        label: "Folklore Creatures and Monsters",
+        seeds: [
+          "Basilisk", "Banshee", "Kappa (folklore)", "Wendigo", "Black dog (folklore)", "Roc (mythology)", "Selkie", "Tikbalang", "Nuckelavee", "Yokai", "Water spirit", "Legendary creature", "House spirit"
+        ]
+      },
+      {
+        label: "Material Histories",
+        seeds: [
+          "Salt", "Glass", "Rubber", "Cochineal", "Indigo", "Ultramarine", "Ambergris", "Porcelain", "Silk", "Lead glass", "Pigment", "Paper", "History of paper", "History of glass", "Natural dye", "Varnish"
+        ]
+      },
+      {
+        label: "Strange Animal Facts",
+        seeds: [
+          "Tardigrade", "Mantis shrimp", "Axolotl", "Lyrebird", "Pistol shrimp", "Aye-aye", "Blobfish", "Platypus", "Immortal jellyfish", "Leaf sheep", "Bioluminescence", "Camouflage", "Mimicry in animals"
+        ]
+      },
+      {
+        label: "Esoteric and Little-Known Stories",
+        seeds: [
+          "Voynich manuscript", "Green children of Woolpit", "Dyatlov Pass incident", "Book of Soyga", "Tunguska event", "Phaistos Disc", "Somerton Man", "Kaspar Hauser", "Mysterious disappearance", "Unsolved history", "Occult book"
+        ]
+      },
+      {
+        label: "Witches and Witchcraft",
+        seeds: [
+          "Witchcraft", "Salem witch trials", "Pendle witches", "Cunning folk", "Witch-hunt", "Witch trials in the early modern period", "European witchcraft", "Malleus Maleficarum", "Folk magic", "Wise woman", "Witch bottle"
+        ]
+      },
+      {
+        label: "Spiritual and Ritual Practices",
+        seeds: [
+          "Shamanism", "Animism", "Divination", "Pilgrimage", "Rite of passage", "Ancestor worship", "Vision quest", "Sufi whirling", "Dervish", "Funerary practices", "Trance", "Ritual", "Ceremony", "Mystery religion"
+        ]
+      },
+      {
+        label: "Lost and Abandoned Places",
+        seeds: [
+          "Pripyat", "Hashima Island", "Kolmanskop", "Bodie California", "Pyramiden", "Varosha", "Fordlandia", "Kayakoy", "Craco", "Rhyolite Nevada", "North Brother Island", "Ghost town", "Abandoned village"
+        ]
+      },
+      {
+        label: "Obsolete Professions and Forgotten Technologies",
+        seeds: [
+          "Knocker-up", "Lamplighter", "Town crier", "Ice cutter", "Leech collector", "Rat-catcher", "Telegraph operator", "Chimney sweep", "Sin eater", "Resurrectionist", "Astrolabe", "Analog computer", "Jacquard loom", "Antikythera mechanism", "Slide rule", "Magic lantern"
+        ]
+      },
+      {
+        label: "Dreams, Time, and Perception",
+        seeds: [
+          "Dream interpretation", "Lucid dreaming", "Sleep paralysis", "Night terror", "Calendar reform", "History of timekeeping", "Hourglass", "Sundial", "Dark adaptation", "Twilight", "Silence", "Shadow"
+        ]
+      }
+    ];
+
+    const blockedTitlePatterns = [
+      /^List of /i,
+      /^Category:/i,
+      /^Template:/i,
+      /^Help:/i,
+      /^Portal:/i,
+      /^Wikipedia:/i,
+      /^File:/i,
+      /^Talk:/i,
+      /^Special:/i,
+      /^Index of /i,
+      /disambiguation/i
+    ];
+
+    const blockedSectionTitles = [
+      "references", "external links", "see also", "notes", "further reading", "citations", "sources"
+    ];
+
+    const seenTitles = new Set();
+    let currentTopic = null;
+    let currentArticle = null;
+    let currentLinks = [];
+
+    const newReadingBtn = document.getElementById("newReadingBtn");
+    const driftBtn = document.getElementById("driftBtn");
+    const branchBtn = document.getElementById("branchBtn");
+    const reader = document.getElementById("reader");
+    const topicLabel = document.getElementById("topicLabel");
+    const status = document.getElementById("status");
+
+    function randomItem(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function isBlockedTitle(title) {
+      return !title || blockedTitlePatterns.some((pattern) => pattern.test(title));
+    }
+
+    function setLoading(message = "Loading…") {
+      status.textContent = message;
+      reader.classList.add("fading");
+      newReadingBtn.disabled = true;
+      driftBtn.disabled = true;
+      branchBtn.disabled = true;
+    }
+
+    function clearLoading() {
+      status.textContent = "";
+      reader.classList.remove("fading");
+      newReadingBtn.disabled = false;
+      driftBtn.disabled = !currentTopic;
+      branchBtn.disabled = !currentArticle;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function stripSectionHeadings(text) {
+      const lines = text.split("\n");
+      const cleaned = [];
+      let stop = false;
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        const normalized = line.toLowerCase().replace(/[:\s]+$/g, "");
+
+        if (blockedSectionTitles.includes(normalized)) {
+          stop = true;
+          continue;
+        }
+
+        if (stop) continue;
+        cleaned.push(rawLine);
+      }
+
+      return cleaned.join("\n");
+    }
+
+    function cleanText(text) {
+      if (!text) return "";
+
+      let cleaned = text;
+      cleaned = cleaned.replace(/\[[0-9]+\]/g, "");
+      cleaned = cleaned.replace(/\(\s*listen\s*\)/gi, "");
+      cleaned = cleaned.replace(/\s{2,}/g, " ");
+      cleaned = cleaned.replace(/\n{3,}/g, "\n\n");
+      cleaned = stripSectionHeadings(cleaned);
+
+      const paragraphs = cleaned
+        .split(/\n{2,}/)
+        .map((p) => p.trim())
+        .filter((p) => p.length > 90)
+        .filter((p) => !/^(references|external links|see also|notes|further reading)$/i.test(p));
+
+      return paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("");
+    }
+
+    async function fetchJSON(url) {
+      const response = await fetch(url, { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+      return response.json();
+    }
+
+    async function fetchSearchResults(query) {
+      const url = `https://en.wikipedia.org/w/api.php?origin=*&action=query&format=json&list=search&srsearch=${encodeURIComponent(query)}&srlimit=16&srnamespace=0`;
+      const data = await fetchJSON(url);
+      const results = data?.query?.search || [];
+      return results.map(item => item.title).filter(title => title && !isBlockedTitle(title));
+    }
+
+    async function fetchSummary(title) {
+      const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`;
+      return fetchJSON(url);
+    }
+
+    async function fetchExtract(title) {
+      const url = `https://en.wikipedia.org/w/api.php?origin=*&action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=${encodeURIComponent(title)}`;
+      const data = await fetchJSON(url);
+      const pages = data?.query?.pages || {};
+      const page = Object.values(pages)[0];
+      return page?.extract || "";
+    }
+
+    async function fetchLinks(title) {
+      const url = `https://en.wikipedia.org/w/api.php?origin=*&action=query&format=json&prop=links&pllimit=max&redirects=1&titles=${encodeURIComponent(title)}`;
+      const data = await fetchJSON(url);
+      const pages = data?.query?.pages || {};
+      const page = Object.values(pages)[0];
+      const links = page?.links || [];
+      return links
+        .map(link => link.title)
+        .filter(linkTitle => linkTitle && !isBlockedTitle(linkTitle));
+    }
+
+    function looksReadable(summary, extract) {
+      const summaryLen = (summary?.extract || "").length;
+      const extractLen = (extract || "").length;
+      const combined = `${summary?.extract || ""}\n\n${extract || ""}`;
+      const technicalSignals = /(equation|mathematics|algorithm|proof|formula|integral|quantum field|differential|isbn|doi)/i.test(combined);
+      return summaryLen > 160 && extractLen > 2200 && !technicalSignals;
+    }
+
+    function combineReadableText(summary, extract) {
+      const intro = summary?.extract ? escapeHtml(summary.extract.replace(/\[[0-9]+\]/g, "")) : "";
+      let full = extract || summary?.extract || "";
+
+      if (summary?.extract && !full.startsWith(summary.extract)) {
+        full = `${summary.extract}\n\n${full}`;
+      }
+
+      return {
+        intro,
+        paragraphsHtml: cleanText(full)
+      };
+    }
+
+    function renderArticle(article, intro, paragraphsHtml, url, sourceType = "") {
+      topicLabel.textContent = article.topic?.label || "";
+      const metaText = sourceType ? escapeHtml(sourceType) : "";
+
+      reader.innerHTML = `
+        <article>
+          <h2>${escapeHtml(article.title)}</h2>
+          ${metaText ? `<div class="meta">${metaText}</div>` : ""}
+          ${intro ? `<div class="intro">${intro}</div>` : ""}
+          <div class="content">${paragraphsHtml}</div>
+          <div class="actions">
+            <a class="subtle-button" href="#" id="inlineDrift">Drift onward</a>
+            <a class="subtle-button" href="#" id="inlineBranch">Branch from here</a>
+            <a class="subtle-button wiki-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Read on Wikipedia</a>
+          </div>
+        </article>
+      `;
+
+      document.getElementById("inlineDrift").addEventListener("click", (event) => {
+        event.preventDefault();
+        driftWithinTopic();
+      });
+
+      document.getElementById("inlineBranch").addEventListener("click", (event) => {
+        event.preventDefault();
+        branchFromCurrent();
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function buildArticle(title, topic, sourceType = "") {
+      const summary = await fetchSummary(title);
+      const resolvedTitle = summary?.title || title;
+      if (!summary || summary.type === "disambiguation" || isBlockedTitle(resolvedTitle)) {
+        throw new Error("Unsuitable page");
+      }
+
+      const extract = await fetchExtract(resolvedTitle);
+      if (!looksReadable(summary, extract)) {
+        throw new Error("Article not readable enough");
+      }
+
+      const links = await fetchLinks(resolvedTitle);
+      const url = summary?.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${encodeURIComponent(resolvedTitle.replace(/ /g, "_"))}`;
+
+      return {
+        topic,
+        title: resolvedTitle,
+        summary,
+        extract,
+        links,
+        url,
+        sourceType
+      };
+    }
+
+    async function findTopicArticle(topic) {
+      for (const seed of shuffle(topic.seeds)) {
+        const titles = shuffle(await fetchSearchResults(seed));
+        for (const title of titles) {
+          if (seenTitles.has(title) || isBlockedTitle(title)) continue;
+          try {
+            const article = await buildArticle(title, topic, `Drifting through ${topic.label}`);
+            seenTitles.add(article.title);
+            return article;
+          } catch (error) {
+            continue;
+          }
+        }
+      }
+      throw new Error("Could not find a suitable topic article.");
+    }
+
+    async function findBranchArticle(baseArticle) {
+      const candidateLinks = shuffle(baseArticle.links || []).filter(linkTitle => !seenTitles.has(linkTitle));
+
+      for (const linkTitle of candidateLinks) {
+        try {
+          const article = await buildArticle(linkTitle, baseArticle.topic, `Branched from ${baseArticle.title}`);
+          seenTitles.add(article.title);
+          return article;
+        } catch (error) {
+          continue;
+        }
+      }
+
+      return findTopicArticle(baseArticle.topic);
+    }
+
+    async function displayArticle(article) {
+      const { intro, paragraphsHtml } = combineReadableText(article.summary, article.extract);
+      if (!paragraphsHtml || paragraphsHtml.length < 900) {
+        throw new Error("Article too short.");
+      }
+
+      currentArticle = article;
+      currentLinks = article.links || [];
+      renderArticle(article, intro, paragraphsHtml, article.url, article.sourceType);
+    }
+
+    async function newReading() {
+      try {
+        setLoading();
+        currentTopic = randomItem(topics);
+        topicLabel.textContent = currentTopic.label;
+        const article = await findTopicArticle(currentTopic);
+        await displayArticle(article);
+        clearLoading();
+      } catch (error) {
+        console.error(error);
+        reader.innerHTML = `<div class="empty">I couldn’t find a good long reading just now. Please try again.</div>`;
+        clearLoading();
+      }
+    }
+
+    async function driftWithinTopic() {
+      try {
+        if (!currentTopic) return newReading();
+        setLoading("Drifting…");
+        const article = await findTopicArticle(currentTopic);
+        await displayArticle(article);
+        clearLoading();
+      } catch (error) {
+        console.error(error);
+        reader.innerHTML = `<div class="empty">The drift went quiet for a moment. Please try again.</div>`;
+        clearLoading();
+      }
+    }
+
+    async function branchFromCurrent() {
+      try {
+        if (!currentArticle) return newReading();
+        setLoading("Branching…");
+        const article = await findBranchArticle(currentArticle);
+        await displayArticle(article);
+        clearLoading();
+      } catch (error) {
+        console.error(error);
+        reader.innerHTML = `<div class="empty">I couldn’t find a strong branch from here. Please try again.</div>`;
+        clearLoading();
+      }
+    }
+
+    newReadingBtn.addEventListener("click", newReading);
+    driftBtn.addEventListener("click", driftWithinTopic);
+    branchBtn.addEventListener("click", branchFromCurrent);
+  </script>
+</body>
+</html>
